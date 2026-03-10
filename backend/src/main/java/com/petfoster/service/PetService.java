@@ -8,11 +8,11 @@ public interface PetService {
     
     void add(Pet pet);
     
-    void update(Pet pet);
+    void update(Pet pet, Long userId, String role);
     
-    void delete(Long petId);
+    void delete(Long petId, Long userId, String role);
     
-    Pet getById(Long petId);
+    Pet getById(Long petId, Long userId, String role);
     
     List<Pet> getByOwnerId(Long ownerId);
     

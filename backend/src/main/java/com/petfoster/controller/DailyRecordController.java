@@ -24,33 +24,43 @@ public class DailyRecordController {
     @Log("添加日常记录")
     @PostMapping("/add")
     public Result<Void> add(@RequestBody DailyRecord record) {
-        dailyRecordService.add(record);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        dailyRecordService.add(record, userId, role);
         return Result.success();
     }
     
     @Log("更新日常记录")
     @PutMapping("/update")
     public Result<Void> update(@RequestBody DailyRecord record) {
-        dailyRecordService.update(record);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        dailyRecordService.update(record, userId, role);
         return Result.success();
     }
     
     @Log("删除日常记录")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable("id") Long id) {
-        dailyRecordService.delete(id);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        dailyRecordService.delete(id, userId, role);
         return Result.success();
     }
     
     @GetMapping("/{id}")
     public Result<DailyRecord> getById(@PathVariable("id") Long id) {
-        DailyRecord record = dailyRecordService.getById(id);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        DailyRecord record = dailyRecordService.getById(id, userId, role);
         return Result.success(record);
     }
     
     @GetMapping("/order/{orderId}")
     public Result<List<DailyRecord>> getByOrderId(@PathVariable("orderId") Long orderId) {
-        List<DailyRecord> records = dailyRecordService.getByOrderId(orderId);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        List<DailyRecord> records = dailyRecordService.getByOrderId(orderId, userId, role);
         return Result.success(records);
     }
     

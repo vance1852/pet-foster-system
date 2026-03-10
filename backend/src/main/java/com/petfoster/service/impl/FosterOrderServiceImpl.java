@@ -201,17 +201,28 @@ public class FosterOrderServiceImpl implements FosterOrderService {
     }
     
     @Override
-    public FosterOrder getById(Long orderId) {
+    public FosterOrder getById(Long orderId, Long userId, String role) {
         FosterOrder order = fosterOrderMapper.selectById(orderId);
         if (order != null) {
+            // 权限校验：管理员可以查看所有，普通用户只能查看自己的订单
+            if (!Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(userId)) {
+                throw new BusinessException("无权查看此订单");
+            }
             order.setServices(orderServiceMapper.selectByOrderId(orderId));
         }
         return order;
     }
     
     @Override
-    public FosterOrder getByOrderNo(String orderNo) {
-        return fosterOrderMapper.selectByOrderNo(orderNo);
+    public FosterOrder getByOrderNo(String orderNo, Long userId, String role) {
+        FosterOrder order = fosterOrderMapper.selectByOrderNo(orderNo);
+        if (order != null) {
+            // 权限校验：管理员可以查看所有，普通用户只能查看自己的订单
+            if (!Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(userId)) {
+                throw new BusinessException("无权查看此订单");
+            }
+        }
+        return order;
     }
     
     @Override

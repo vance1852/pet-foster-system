@@ -31,20 +31,26 @@ public class PetController {
     @Log("更新宠物")
     @PutMapping("/update")
     public Result<Void> update(@RequestBody Pet pet) {
-        petService.update(pet);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        petService.update(pet, userId, role);
         return Result.success();
     }
     
     @Log("删除宠物")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable("id") Long id) {
-        petService.delete(id);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        petService.delete(id, userId, role);
         return Result.success();
     }
     
     @GetMapping("/{id}")
     public Result<Pet> getById(@PathVariable("id") Long id) {
-        Pet pet = petService.getById(id);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        Pet pet = petService.getById(id, userId, role);
         return Result.success(pet);
     }
     

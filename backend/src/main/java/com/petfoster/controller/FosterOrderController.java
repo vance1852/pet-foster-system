@@ -56,13 +56,17 @@ public class FosterOrderController {
     
     @GetMapping("/{id}")
     public Result<FosterOrder> getById(@PathVariable("id") Long id) {
-        FosterOrder order = fosterOrderService.getById(id);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        FosterOrder order = fosterOrderService.getById(id, userId, role);
         return Result.success(order);
     }
     
     @GetMapping("/no/{orderNo}")
     public Result<FosterOrder> getByOrderNo(@PathVariable("orderNo") String orderNo) {
-        FosterOrder order = fosterOrderService.getByOrderNo(orderNo);
+        String role = UserContext.getRole();
+        Long userId = UserContext.getUserId();
+        FosterOrder order = fosterOrderService.getByOrderNo(orderNo, userId, role);
         return Result.success(order);
     }
     

@@ -1,6 +1,7 @@
 package com.petfoster.service.impl;
 
 import com.petfoster.common.BusinessException;
+import com.petfoster.common.Constants;
 import com.petfoster.common.PageResult;
 import com.petfoster.entity.DailyRecord;
 import com.petfoster.entity.FosterOrder;
@@ -29,10 +30,15 @@ public class DailyRecordServiceImpl implements DailyRecordService {
     
     @Override
     @Transactional
-    public void add(DailyRecord record) {
+    public void add(DailyRecord record, Long userId, String role) {
         FosterOrder order = fosterOrderMapper.selectById(record.getOrderId());
         if (order == null) {
             throw new BusinessException("订单不存在");
+        }
+        
+        // 权限校验：只有管理员或订单主人可以添加记录
+        if (!Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(userId)) {
+            throw new BusinessException("无权操作此订单的日常记录");
         }
         
         // 检查是否已有当天记录
@@ -47,33 +53,60 @@ public class DailyRecordServiceImpl implements DailyRecordService {
     
     @Override
     @Transactional
-    public void update(DailyRecord record) {
+    public void update(DailyRecord record, Long userId, String role) {
         DailyRecord existing = dailyRecordMapper.selectById(record.getRecordId());
         if (existing == null) {
             throw new BusinessException("记录不存在");
         }
+        
+        // 权限校验：只有管理员或订单主人可以更新记录
+        FosterOrder order = fosterOrderMapper.selectById(existing.getOrderId());
+        if (order != null && !Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(userId)) {
+            throw new BusinessException("无权操作此订单的日常记录");
+        }
+        
         dailyRecordMapper.update(record);
         logger.info("更新日常记录: recordId={}", record.getRecordId());
     }
     
     @Override
     @Transactional
-    public void delete(Long recordId) {
+    public void delete(Long recordId, Long userId, String role) {
         DailyRecord existing = dailyRecordMapper.selectById(recordId);
         if (existing == null) {
             throw new BusinessException("记录不存在");
         }
+        
+        // 权限校验：只有管理员或订单主人可以删除记录
+        FosterOrder order = fosterOrderMapper.selectById(existing.getOrderId());
+        if (order != null && !Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(userId)) {
+            throw new BusinessException("无权操作此订单的日常记录");
+        }
+        
         dailyRecordMapper.deleteById(recordId);
         logger.info("删除日常记录: recordId={}", recordId);
     }
     
     @Override
-    public DailyRecord getById(Long recordId) {
-        return dailyRecordMapper.selectById(recordId);
+    public DailyRecord getById(Long recordId, Long userId, String role) {
+        DailyRecord record = dailyRecordMapper.selectById(recordId);
+        if (record != null) {
+            // 权限校验：只有管理员或订单主人可以查看记录
+            FosterOrder order = fosterOrderMapper.selectById(record.getOrderId());
+            if (order != null && !Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(userId)) {
+                throw new BusinessException("无权查看此记录");
+            }
+        }
+        return record;
     }
     
     @Override
-    public List<DailyRecord> getByOrderId(Long orderId) {
+    public List<DailyRecord> getByOrderId(Long orderId, Long userId, String role) {
+        // 权限校验：只有管理员或订单主人可以查看订单的记录
+        FosterOrder order = fosterOrderMapper.selectById(orderId);
+        if (order != null && !Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(userId)) {
+            throw new BusinessException("无权查看此订单的记录");
+        }
         return dailyRecordMapper.selectByOrderId(orderId);
     }
     
