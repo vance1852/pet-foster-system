@@ -204,6 +204,12 @@ public class FosterOrderServiceImpl implements FosterOrderService {
     public FosterOrder getById(Long orderId) {
         FosterOrder order = fosterOrderMapper.selectById(orderId);
         if (order != null) {
+            // 权限校验：管理员可以查看任意订单，普通用户只能查看自己的订单
+            String role = com.petfoster.util.UserContext.getRole();
+            Long currentUserId = com.petfoster.util.UserContext.getUserId();
+            if (!com.petfoster.common.Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(currentUserId)) {
+                throw new BusinessException("无权查看此订单");
+            }
             order.setServices(orderServiceMapper.selectByOrderId(orderId));
         }
         return order;
@@ -211,7 +217,16 @@ public class FosterOrderServiceImpl implements FosterOrderService {
     
     @Override
     public FosterOrder getByOrderNo(String orderNo) {
-        return fosterOrderMapper.selectByOrderNo(orderNo);
+        FosterOrder order = fosterOrderMapper.selectByOrderNo(orderNo);
+        if (order != null) {
+            // 权限校验：管理员可以查看任意订单，普通用户只能查看自己的订单
+            String role = com.petfoster.util.UserContext.getRole();
+            Long currentUserId = com.petfoster.util.UserContext.getUserId();
+            if (!com.petfoster.common.Constants.ROLE_ADMIN.equals(role) && !order.getUserId().equals(currentUserId)) {
+                throw new BusinessException("无权查看此订单");
+            }
+        }
+        return order;
     }
     
     @Override
