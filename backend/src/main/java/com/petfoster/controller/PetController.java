@@ -31,6 +31,7 @@ public class PetController {
     @Log("更新宠物")
     @PutMapping("/update")
     public Result<Void> update(@RequestBody Pet pet) {
+        // 权限校验在service层进行
         petService.update(pet);
         return Result.success();
     }
@@ -38,6 +39,7 @@ public class PetController {
     @Log("删除宠物")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable("id") Long id) {
+        // 权限校验在service层进行
         petService.delete(id);
         return Result.success();
     }

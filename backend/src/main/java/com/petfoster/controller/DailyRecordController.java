@@ -24,6 +24,7 @@ public class DailyRecordController {
     @Log("添加日常记录")
     @PostMapping("/add")
     public Result<Void> add(@RequestBody DailyRecord record) {
+        // 权限校验在service层进行
         dailyRecordService.add(record);
         return Result.success();
     }
@@ -31,6 +32,7 @@ public class DailyRecordController {
     @Log("更新日常记录")
     @PutMapping("/update")
     public Result<Void> update(@RequestBody DailyRecord record) {
+        // 权限校验在service层进行
         dailyRecordService.update(record);
         return Result.success();
     }
@@ -38,6 +40,7 @@ public class DailyRecordController {
     @Log("删除日常记录")
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable("id") Long id) {
+        // 权限校验在service层进行
         dailyRecordService.delete(id);
         return Result.success();
     }
@@ -50,6 +53,7 @@ public class DailyRecordController {
     
     @GetMapping("/order/{orderId}")
     public Result<List<DailyRecord>> getByOrderId(@PathVariable("orderId") Long orderId) {
+        // 权限校验在service层进行
         List<DailyRecord> records = dailyRecordService.getByOrderId(orderId);
         return Result.success(records);
     }
