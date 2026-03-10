@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfoster.mapper.RoomMapper">
+
+    <resultMap id="BaseResultMap" type="com.petfoster.entity.Room">
+        <id column="room_id" property="roomId"/>
+        <result column="room_number" property="roomNumber"/>
+        <result column="room_type" property="roomType"/>
+        <result column="status" property="status"/>
+        <result column="price_per_day" property="pricePerDay"/>
+        <result column="description" property="description"/>
+        <result column="capacity" property="capacity"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="current_occupancy" property="currentOccupancy"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        room_id, room_number, room_type, status, price_per_day, description, capacity, create_time, update_time
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="roomId">
+        INSERT INTO room (room_number, room_type, status, price_per_day, description, capacity)
+        VALUES (#{roomNumber}, #{roomType}, #{status}, #{pricePerDay}, #{description}, #{capacity})
+    </insert>
+
+    <update id="update">
+        UPDATE room
+        <set>
+            <if test="roomNumber != null">room_number = #{roomNumber},</if>
+            <if test="roomType != null">room_type = #{roomType},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="pricePerDay != null">price_per_day = #{pricePerDay},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+        </set>
+        WHERE room_id = #{roomId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM room WHERE room_id = #{roomId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM room WHERE room_id = #{roomId}
+    </select>
+
+    <select id="selectByRoomNumber" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM room WHERE room_number = #{roomNumber}
+    </select>
+
+    <select id="selectAvailable" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM room
+        WHERE status = 'AVAILABLE'
+        <if test="roomType != null and roomType != ''">
+            AND room_type = #{roomType}
+        </if>
+        ORDER BY room_type, room_number
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT r.room_id, r.room_number, r.room_type, r.status, r.price_per_day, 
+               r.description, r.capacity, r.create_time, r.update_time,
+               COALESCE(o.cnt, 0) as current_occupancy
+        FROM room r
+        LEFT JOIN (
+            SELECT room_id, COUNT(*) as cnt 
+            FROM foster_order 
+            WHERE status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
+            GROUP BY room_id
+        ) o ON r.room_id = o.room_id
+        <where>
+            <if test="roomNumber != null and roomNumber != ''">
+                AND r.room_number LIKE CONCAT('%', #{roomNumber}, '%')
+            </if>
+            <if test="roomType != null and roomType != ''">
+                AND r.room_type = #{roomType}
+            </if>
+            <if test="status != null and status != ''">
+                AND r.status = #{status}
+            </if>
+        </where>
+        ORDER BY r.room_type, r.room_number
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM room
+        <where>
+            <if test="roomNumber != null and roomNumber != ''">
+                AND room_number LIKE CONCAT('%', #{roomNumber}, '%')
+            </if>
+            <if test="roomType != null and roomType != ''">
+                AND room_type = #{roomType}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <update id="updateStatus">
+        UPDATE room SET status = #{status} WHERE room_id = #{roomId}
+    </update>
+    
+    <select id="selectAllWithOccupancy" resultMap="BaseResultMap">
+        SELECT r.room_id, r.room_number, r.room_type, r.status, r.price_per_day, 
+               r.description, r.capacity, r.create_time, r.update_time,
+               COALESCE(o.cnt, 0) as current_occupancy
+        FROM room r
+        LEFT JOIN (
+            SELECT room_id, COUNT(*) as cnt 
+            FROM foster_order 
+            WHERE status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
+            GROUP BY room_id
+        ) o ON r.room_id = o.room_id
+        ORDER BY r.room_type, r.room_number
+    </select>
+</mapper>

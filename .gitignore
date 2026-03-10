@@ -1,0 +1,35 @@
+# Backend
+backend/target/
+backend/*.iml
+backend/.idea/
+backend/*.log
+backend/logs/
+
+# Frontend
+frontend-admin/node_modules/
+frontend-admin/dist/
+frontend-admin/.vite/
+frontend-admin/*.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker
+mysql_data/
+
+# Misc
+*.bak
+*.tmp
+*.temp

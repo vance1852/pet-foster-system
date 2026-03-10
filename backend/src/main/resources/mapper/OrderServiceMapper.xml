@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfoster.mapper.OrderServiceMapper">
+
+    <resultMap id="BaseResultMap" type="com.petfoster.entity.OrderService">
+        <id column="id" property="id"/>
+        <result column="order_id" property="orderId"/>
+        <result column="service_id" property="serviceId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="subtotal" property="subtotal"/>
+        <result column="create_time" property="createTime"/>
+        <result column="service_name" property="serviceName"/>
+        <result column="service_price" property="servicePrice"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_service (order_id, service_id, quantity, subtotal)
+        VALUES (#{orderId}, #{serviceId}, #{quantity}, #{subtotal})
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO order_service (order_id, service_id, quantity, subtotal) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId}, #{item.serviceId}, #{item.quantity}, #{item.subtotal})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByOrderId">
+        DELETE FROM order_service WHERE order_id = #{orderId}
+    </delete>
+
+    <select id="selectByOrderId" resultMap="BaseResultMap">
+        SELECT os.id, os.order_id, os.service_id, os.quantity, os.subtotal, os.create_time,
+               si.service_name, si.price as service_price
+        FROM order_service os
+        LEFT JOIN service_item si ON os.service_id = si.service_id
+        WHERE os.order_id = #{orderId}
+    </select>
+</mapper>

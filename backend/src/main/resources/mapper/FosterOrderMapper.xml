@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfoster.mapper.FosterOrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.petfoster.entity.FosterOrder">
+        <id column="order_id" property="orderId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="pet_id" property="petId"/>
+        <result column="user_id" property="userId"/>
+        <result column="room_id" property="roomId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="room_type" property="roomType"/>
+        <result column="service_package" property="servicePackage"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_type" property="petType"/>
+        <result column="username" property="username"/>
+        <result column="user_phone" property="userPhone"/>
+        <result column="room_number" property="roomNumber"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        o.order_id, o.order_no, o.pet_id, o.user_id, o.room_id, o.start_time, o.end_time,
+        o.room_type, o.service_package, o.total_amount, o.status, o.remarks, o.create_time, o.update_time
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO foster_order (order_no, pet_id, user_id, room_id, start_time, end_time, room_type, service_package, total_amount, status, remarks)
+        VALUES (#{orderNo}, #{petId}, #{userId}, #{roomId}, #{startTime}, #{endTime}, #{roomType}, #{servicePackage}, #{totalAmount}, #{status}, #{remarks})
+    </insert>
+
+    <update id="update">
+        UPDATE foster_order
+        <set>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="roomType != null">room_type = #{roomType},</if>
+            <if test="servicePackage != null">service_package = #{servicePackage},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+        </set>
+        WHERE order_id = #{orderId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM foster_order WHERE order_id = #{orderId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               p.pet_name, p.pet_type, u.username, u.phone as user_phone, r.room_number
+        FROM foster_order o
+        LEFT JOIN pet p ON o.pet_id = p.pet_id
+        LEFT JOIN user u ON o.user_id = u.user_id
+        LEFT JOIN room r ON o.room_id = r.room_id
+        WHERE o.order_id = #{orderId}
+    </select>
+
+    <select id="selectByOrderNo" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               p.pet_name, p.pet_type, u.username, u.phone as user_phone, r.room_number
+        FROM foster_order o
+        LEFT JOIN pet p ON o.pet_id = p.pet_id
+        LEFT JOIN user u ON o.user_id = u.user_id
+        LEFT JOIN room r ON o.room_id = r.room_id
+        WHERE o.order_no = #{orderNo}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               p.pet_name, p.pet_type, u.username, u.phone as user_phone, r.room_number
+        FROM foster_order o
+        LEFT JOIN pet p ON o.pet_id = p.pet_id
+        LEFT JOIN user u ON o.user_id = u.user_id
+        LEFT JOIN room r ON o.room_id = r.room_id
+        WHERE o.user_id = #{userId}
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               p.pet_name, p.pet_type, u.username, u.phone as user_phone, r.room_number
+        FROM foster_order o
+        LEFT JOIN pet p ON o.pet_id = p.pet_id
+        LEFT JOIN user u ON o.user_id = u.user_id
+        LEFT JOIN room r ON o.room_id = r.room_id
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="petName != null and petName != ''">
+                AND p.pet_name LIKE CONCAT('%', #{petName}, '%')
+            </if>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND o.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY o.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM foster_order o
+        LEFT JOIN pet p ON o.pet_id = p.pet_id
+        LEFT JOIN user u ON o.user_id = u.user_id
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="petName != null and petName != ''">
+                AND p.pet_name LIKE CONCAT('%', #{petName}, '%')
+            </if>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND o.user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <update id="updateStatus">
+        UPDATE foster_order SET status = #{status} WHERE order_id = #{orderId}
+    </update>
+
+    <select id="countByStatus" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM foster_order WHERE status = #{status}
+        <if test="userId != null">
+            AND user_id = #{userId}
+        </if>
+    </select>
+
+    <select id="countAll" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM foster_order
+        <where>
+            <if test="userId != null">
+                user_id = #{userId}
+            </if>
+        </where>
+    </select>
+    
+    <select id="countActiveOrdersByRoomId" resultType="int">
+        SELECT COUNT(*) FROM foster_order 
+        WHERE room_id = #{roomId} 
+        AND status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
+    </select>
+    
+    <select id="countInProgressOrdersByRoomId" resultType="int">
+        SELECT COUNT(*) FROM foster_order 
+        WHERE room_id = #{roomId} 
+        AND status = 'IN_PROGRESS'
+    </select>
+    
+    <select id="countConflictOrdersByPetId" resultType="int">
+        SELECT COUNT(*) FROM foster_order 
+        WHERE pet_id = #{petId} 
+        AND status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
+        AND NOT (end_time &lt;= #{startTime} OR start_time &gt;= #{endTime})
+    </select>
+    
+    <select id="countActiveOrdersByPetId" resultType="int">
+        SELECT COUNT(*) FROM foster_order 
+        WHERE pet_id = #{petId} 
+        AND status IN ('PENDING', 'CONFIRMED', 'IN_PROGRESS')
+    </select>
+</mapper>

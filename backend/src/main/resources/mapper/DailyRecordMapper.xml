@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfoster.mapper.DailyRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.petfoster.entity.DailyRecord">
+        <id column="record_id" property="recordId"/>
+        <result column="order_id" property="orderId"/>
+        <result column="record_date" property="recordDate"/>
+        <result column="diet" property="diet"/>
+        <result column="defecation" property="defecation"/>
+        <result column="activity" property="activity"/>
+        <result column="spirit" property="spirit"/>
+        <result column="remarks" property="remarks"/>
+        <result column="media_urls" property="mediaUrls"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="pet_name" property="petName"/>
+        <result column="order_no" property="orderNo"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        dr.record_id, dr.order_id, dr.record_date, dr.diet, dr.defecation, dr.activity,
+        dr.spirit, dr.remarks, dr.media_urls, dr.create_time, dr.update_time
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="recordId">
+        INSERT INTO daily_record (order_id, record_date, diet, defecation, activity, spirit, remarks, media_urls)
+        VALUES (#{orderId}, #{recordDate}, #{diet}, #{defecation}, #{activity}, #{spirit}, #{remarks}, #{mediaUrls})
+    </insert>
+
+    <update id="update">
+        UPDATE daily_record
+        <set>
+            <if test="diet != null">diet = #{diet},</if>
+            <if test="defecation != null">defecation = #{defecation},</if>
+            <if test="activity != null">activity = #{activity},</if>
+            <if test="spirit != null">spirit = #{spirit},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="mediaUrls != null">media_urls = #{mediaUrls},</if>
+        </set>
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM daily_record WHERE record_id = #{recordId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>, p.pet_name, o.order_no
+        FROM daily_record dr
+        LEFT JOIN foster_order o ON dr.order_id = o.order_id
+        LEFT JOIN pet p ON o.pet_id = p.pet_id
+        WHERE dr.record_id = #{recordId}
+    </select>
+
+    <select id="selectByOrderId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM daily_record dr
+        WHERE dr.order_id = #{orderId}
+        ORDER BY dr.record_date DESC
+    </select>
+
+    <select id="selectByOrderIdAndDate" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM daily_record dr
+        WHERE dr.order_id = #{orderId} AND dr.record_date = #{recordDate}
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>, p.pet_name, o.order_no
+        FROM daily_record dr
+        LEFT JOIN foster_order o ON dr.order_id = o.order_id
+        LEFT JOIN pet p ON o.pet_id = p.pet_id
+        <where>
+            <if test="orderId != null">
+                AND dr.order_id = #{orderId}
+            </if>
+            <if test="startDate != null">
+                AND dr.record_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND dr.record_date &lt;= #{endDate}
+            </if>
+            <if test="userId != null">
+                AND o.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY dr.record_date DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM daily_record dr
+        LEFT JOIN foster_order o ON dr.order_id = o.order_id
+        <where>
+            <if test="orderId != null">
+                AND dr.order_id = #{orderId}
+            </if>
+            <if test="startDate != null">
+                AND dr.record_date &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND dr.record_date &lt;= #{endDate}
+            </if>
+            <if test="userId != null">
+                AND o.user_id = #{userId}
+            </if>
+        </where>
+    </select>
+</mapper>

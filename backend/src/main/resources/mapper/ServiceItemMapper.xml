@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petfoster.mapper.ServiceItemMapper">
+
+    <resultMap id="BaseResultMap" type="com.petfoster.entity.ServiceItem">
+        <id column="service_id" property="serviceId"/>
+        <result column="service_name" property="serviceName"/>
+        <result column="description" property="description"/>
+        <result column="price" property="price"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        service_id, service_name, description, price, status, create_time, update_time
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="serviceId">
+        INSERT INTO service_item (service_name, description, price, status)
+        VALUES (#{serviceName}, #{description}, #{price}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE service_item
+        <set>
+            <if test="serviceName != null">service_name = #{serviceName},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE service_id = #{serviceId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM service_item WHERE service_id = #{serviceId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM service_item WHERE service_id = #{serviceId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM service_item ORDER BY service_id
+    </select>
+
+    <select id="selectAvailable" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM service_item WHERE status = 1 ORDER BY service_id
+    </select>
+
+    <select id="selectList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM service_item
+        <where>
+            <if test="serviceName != null and serviceName != ''">
+                AND service_name LIKE CONCAT('%', #{serviceName}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY service_id
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM service_item
+        <where>
+            <if test="serviceName != null and serviceName != ''">
+                AND service_name LIKE CONCAT('%', #{serviceName}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+</mapper>
