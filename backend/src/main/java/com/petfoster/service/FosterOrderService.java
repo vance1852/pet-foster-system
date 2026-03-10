@@ -15,9 +15,9 @@ public interface FosterOrderService {
     
     void cancel(Long orderId, Long userId);
     
-    FosterOrder getById(Long orderId);
+    FosterOrder getById(Long orderId, Long userId, String role);
     
-    FosterOrder getByOrderNo(String orderNo);
+    FosterOrder getByOrderNo(String orderNo, Long userId, String role);
     
     PageResult<FosterOrder> getList(String orderNo, String petName, String username, String status, Long userId, Integer pageNum, Integer pageSize);
     

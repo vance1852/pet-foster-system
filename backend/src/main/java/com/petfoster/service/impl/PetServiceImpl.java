@@ -1,6 +1,7 @@
 package com.petfoster.service.impl;
 
 import com.petfoster.common.BusinessException;
+import com.petfoster.common.Constants;
 import com.petfoster.common.PageResult;
 import com.petfoster.entity.Pet;
 import com.petfoster.mapper.FosterOrderMapper;
@@ -34,21 +35,32 @@ public class PetServiceImpl implements PetService {
     
     @Override
     @Transactional
-    public void update(Pet pet) {
+    public void update(Pet pet, Long userId, String role) {
         Pet existing = petMapper.selectById(pet.getPetId());
         if (existing == null) {
             throw new BusinessException("宠物不存在");
         }
+        
+        // 权限校验：只有管理员或宠物主人可以更新
+        if (!Constants.ROLE_ADMIN.equals(role) && !existing.getOwnerId().equals(userId)) {
+            throw new BusinessException("无权修改此宠物信息");
+        }
+        
         petMapper.update(pet);
         logger.info("更新宠物: petId={}", pet.getPetId());
     }
     
     @Override
     @Transactional
-    public void delete(Long petId) {
+    public void delete(Long petId, Long userId, String role) {
         Pet existing = petMapper.selectById(petId);
         if (existing == null) {
             throw new BusinessException("宠物不存在");
+        }
+        
+        // 权限校验：只有管理员或宠物主人可以删除
+        if (!Constants.ROLE_ADMIN.equals(role) && !existing.getOwnerId().equals(userId)) {
+            throw new BusinessException("无权删除此宠物");
         }
         
         // 检查是否有未完成的订单
@@ -62,8 +74,15 @@ public class PetServiceImpl implements PetService {
     }
     
     @Override
-    public Pet getById(Long petId) {
-        return petMapper.selectById(petId);
+    public Pet getById(Long petId, Long userId, String role) {
+        Pet pet = petMapper.selectById(petId);
+        if (pet != null) {
+            // 权限校验：只有管理员或宠物主人可以查看
+            if (!Constants.ROLE_ADMIN.equals(role) && !pet.getOwnerId().equals(userId)) {
+                throw new BusinessException("无权查看此宠物信息");
+            }
+        }
+        return pet;
     }
     
     @Override
